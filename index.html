@@ -14,17 +14,8 @@
       background-color: #f4f7f5;
       color: #1f2937;
     }
-    .tab-active {
-      background-color: #0f5132;
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 81, 50, 0.2);
-    }
     .donut-ring {
       transition: stroke-dashoffset 0.55s ease-in-out;
-    }
-    .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(2px);
     }
     .toast-enter {
       animation: fadeUp 0.22s ease-out forwards;
@@ -48,6 +39,11 @@
       color: rgba(253, 230, 138, 0.35);
       pointer-events: none;
     }
+    .mushaf-frame {
+      background: #fbf7eb;
+      border: 2px solid #d4b46a;
+      box-shadow: inset 0 0 0 4px #f4ecd4, 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -65,19 +61,16 @@
         <p class="text-xs text-slate-500">اختر المجموعة ثم حدد نوع الدخول</p>
       </div>
 
-      <!-- القسم الأول: اختيار اسم المجموعة -->
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1.5">المجموعة</label>
         <select id="loginGroupSelect" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700"></select>
       </div>
 
-      <!-- القسم الثاني: دخول كمشرف أو دخول كمشارك -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
         <button type="button" data-login-role="member" class="login-role-btn py-2 rounded-lg text-sm font-bold transition bg-white text-emerald-900 shadow-sm">دخول كمشارك</button>
         <button type="button" data-login-role="admin" class="login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500">دخول كمشرف</button>
       </div>
 
-      <!-- عند اختيار مشارك: تظهر أسماء المجموعة مع صفحات الورد قدام كل اسم -->
       <div id="loginMemberWrap" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر اسمك من المجموعة</label>
@@ -166,17 +159,22 @@
           </div>
         </div>
 
+        <!-- ورد اليوم: صور صفحات المصحف مباشرة -->
         <div id="memberTodayPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm border-t-4 border-t-emerald-800 text-center space-y-2">
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 text-xs font-extrabold">الصفحة الأولى</span>
-            <h3 id="page1Title" class="text-4xl font-extrabold text-emerald-950 pt-3">صفحة 1</h3>
-            <p class="text-xs text-slate-500">الورد الأول المخصص لليوم</p>
+          <article class="mushaf-frame rounded-3xl p-3 space-y-2">
+            <div class="flex items-center justify-between px-2">
+              <span class="px-3 py-0.5 rounded-full bg-emerald-900 text-white text-xs font-bold">الصفحة الأولى</span>
+              <span id="page1Label" class="text-xs font-extrabold text-amber-900">ص 1</span>
+            </div>
+            <img id="page1Img" src="" alt="صفحة القرآن الأولى" class="w-full rounded-2xl bg-white object-contain border border-amber-200/70" loading="lazy" />
           </article>
 
-          <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm border-t-4 border-t-amber-500 text-center space-y-2">
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold">الصفحة الثانية</span>
-            <h3 id="page2Title" class="text-4xl font-extrabold text-emerald-950 pt-3">صفحة 2</h3>
-            <p class="text-xs text-slate-500">الورد الثاني المخصص لليوم</p>
+          <article class="mushaf-frame rounded-3xl p-3 space-y-2">
+            <div class="flex items-center justify-between px-2">
+              <span class="px-3 py-0.5 rounded-full bg-amber-700 text-white text-xs font-bold">الصفحة الثانية</span>
+              <span id="page2Label" class="text-xs font-extrabold text-amber-900">ص 2</span>
+            </div>
+            <img id="page2Img" src="" alt="صفحة القرآن الثانية" class="w-full rounded-2xl bg-white object-contain border border-amber-200/70" loading="lazy" />
           </article>
         </div>
 
@@ -199,7 +197,7 @@
           <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-2 rounded-2xl border border-white/20">
             <span class="text-xs font-bold text-amber-100">اليوم الحالي:</span>
             <button id="btnDayMinus" type="button" class="w-7 h-7 rounded-lg bg-white text-emerald-950 font-extrabold text-sm">−</button>
-            <input id="adminDayInput" type="number" min="1" max="365" class="w-16 text-center py-1 rounded-lg bg-white text-emerald-950 font-extrabold text-sm" />
+            <input id="adminDayInput" type="number" min="1" max="302" class="w-16 text-center py-1 rounded-lg bg-white text-emerald-950 font-extrabold text-sm" />
             <button id="btnDayPlus" type="button" class="w-7 h-7 rounded-lg bg-white text-emerald-950 font-extrabold text-sm">+</button>
             <button id="btnSaveDay" type="button" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs">حفظ</button>
           </div>
@@ -244,8 +242,8 @@
   <div id="toastContainer" class="fixed bottom-4 left-4 z-50 space-y-2"></div>
 
   <script>
-    const STORAGE_KEY = 'werd_nahda_v2';
-    const SESSION_KEY = 'werd_nahda_session_v2';
+    const STORAGE_KEY = 'werd_nahda_v3';
+    const SESSION_KEY = 'werd_nahda_session_v3';
 
     const DEFAULT_STATE = {
       groups: {
@@ -301,6 +299,12 @@
       setTimeout(() => el.remove(), 2200);
     }
 
+    function quranPageUrl(pageNum) {
+      const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+      const padded = String(p).padStart(3, '0');
+      return `https://everyayah.com/data/images_png/${padded}.png`;
+    }
+
     function pagesForDay(day) {
       const start = (day - 1) * 2 + 1;
       return [start, start + 1];
@@ -330,7 +334,6 @@
       return list;
     }
 
-    // يحسب ورد المشارك: إذا كان اليوم الحالي مكتملاً ينتقل لليوم التالي تلقائياً، وإلا يبقى على اليوم الحالي
     function getMemberActiveDay(group, member) {
       const currentDay = state.groups[group].currentDay;
       return isDone(group, member, currentDay) ? currentDay + 1 : currentDay;
@@ -346,16 +349,9 @@
 
     function populateLoginMembers() {
       const g = document.getElementById('loginGroupSelect').value;
-      const gData = state.groups[g];
-      const members = gData?.members || [];
+      const members = state.groups[g]?.members || [];
       const mSel = document.getElementById('loginMemberSelect');
-
-      mSel.innerHTML = members.map(m => {
-        const activeDay = getMemberActiveDay(g, m);
-        const [p1, p2] = pagesForDay(activeDay);
-        const doneTag = isDone(g, m, gData.currentDay) ? ' ✓' : '';
-        return `<option value="${esc(m)}">${esc(m)} — ص ${p1}–${p2}${doneTag}</option>`;
-      }).join('');
+      mSel.innerHTML = members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     }
 
     function renderApp() {
@@ -411,8 +407,13 @@
       document.getElementById('memberTodayRange').textContent = `صفحة ${p1} و صفحة ${p2}`;
       document.getElementById('memberMissedStat').textContent = `${missed.length} يوم`;
 
-      document.getElementById('page1Title').textContent = `صفحة ${p1}`;
-      document.getElementById('page2Title').textContent = `صفحة ${p2}`;
+      // صور صفحات القرآن مباشرة
+      document.getElementById('page1Label').textContent = `ص ${p1}`;
+      document.getElementById('page2Label').textContent = `ص ${p2}`;
+      const img1 = document.getElementById('page1Img');
+      const img2 = document.getElementById('page2Img');
+      img1.src = quranPageUrl(p1);
+      img2.src = quranPageUrl(p2);
 
       document.getElementById('memberTodayPanel').classList.toggle('hidden', showingMissed);
       document.getElementById('memberMissedPanel').classList.toggle('hidden', !showingMissed);
@@ -425,9 +426,15 @@
           wrap.innerHTML = missed.map(d => {
             const [mp1, mp2] = pagesForDay(d);
             return `
-              <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <div class="text-sm font-bold text-slate-800">اليوم ${d} <span class="text-xs font-normal text-slate-500">— صفحات ${mp1} و ${mp2}</span></div>
-                <button type="button" data-complete-missed="${d}" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">✓ تحديد كمكتمل</button>
+              <div class="mushaf-frame rounded-2xl p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div class="text-sm font-extrabold text-emerald-950">اليوم ${d} — ص ${mp1} و ص ${mp2}</div>
+                  <button type="button" data-complete-missed="${d}" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">✓ تحديد كمكتمل</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <img src="${quranPageUrl(mp1)}" alt="صفحة ${mp1}" class="w-full rounded-xl bg-white object-contain border border-amber-200/70" loading="lazy" />
+                  <img src="${quranPageUrl(mp2)}" alt="صفحة ${mp2}" class="w-full rounded-xl bg-white object-contain border border-amber-200/70" loading="lazy" />
+                </div>
               </div>
             `;
           }).join('');
@@ -462,7 +469,12 @@
         return `
           <tr class="hover:bg-emerald-50/40">
             <td class="py-3 px-4 font-bold">${esc(m)}</td>
-            <td class="py-3 px-4 text-xs font-extrabold text-emerald-900">صفحة ${p1} – ${p2}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <img src="${quranPageUrl(p1)}" alt="ص ${p1}" class="w-11 h-14 rounded-lg object-cover border border-amber-300 bg-amber-50" loading="lazy" />
+                <img src="${quranPageUrl(p2)}" alt="ص ${p2}" class="w-11 h-14 rounded-lg object-cover border border-amber-300 bg-amber-50" loading="lazy" />
+              </div>
+            </td>
             <td class="py-3 px-4">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-50 text-rose-700'}">${done ? 'مكتمل' : 'لم يكتمل'}</span>
             </td>
@@ -539,10 +551,10 @@
     });
     document.getElementById('btnDayPlus').addEventListener('click', () => {
       const inp = document.getElementById('adminDayInput');
-      inp.value = (Number(inp.value) || 1) + 1;
+      inp.value = Math.min(302, (Number(inp.value) || 1) + 1);
     });
     document.getElementById('btnSaveDay').addEventListener('click', () => {
-      const val = Math.max(1, Number(document.getElementById('adminDayInput').value) || 1);
+      const val = Math.max(1, Math.min(302, Number(document.getElementById('adminDayInput').value) || 1));
       state.groups[session.group].currentDay = val;
       saveState();
       renderAdminView();
