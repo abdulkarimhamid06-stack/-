@@ -3,239 +3,569 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشكاة الورد — منصة الورد اليومي</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <title>منصة الورد اليومي | متابعة الصفحتين</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7f5;
+      color: #1f2937;
+    }
+    .tab-active {
+      background-color: #0f5132;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 81, 50, 0.2);
+    }
+    .donut-ring {
+      transition: stroke-dashoffset 0.55s ease-in-out;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .toast-enter {
+      animation: fadeUp 0.22s ease-out forwards;
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .welcome-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #115e59 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: "✦";
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 28px;
+      color: rgba(253, 230, 138, 0.35);
+      pointer-events: none;
+    }
+  </style>
 </head>
-<body>
-  <div class="ambient-bg" aria-hidden="true"></div>
+<body class="min-h-screen flex flex-col">
 
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none">
-            <path d="M18 3L22.6 13.4L33 18L22.6 22.6L18 33L13.4 22.6L3 18L13.4 13.4L18 3Z" stroke="currentColor" stroke-width="1.6"/>
-            <circle cx="18" cy="18" r="4.2" fill="currentColor"/>
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center overflow-hidden">
+          <svg class="w-10 h-10 text-emerald-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
           </svg>
         </div>
+        <h1 class="text-2xl font-extrabold text-emerald-950">الورد اليومي</h1>
+        <p class="text-xs text-slate-500">اختر المجموعة ثم حدد نوع الدخول</p>
+      </div>
+
+      <!-- القسم الأول: اختيار اسم المجموعة -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">المجموعة</label>
+        <select id="loginGroupSelect" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700"></select>
+      </div>
+
+      <!-- القسم الثاني: دخول كمشرف أو دخول كمشارك -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-login-role="member" class="login-role-btn py-2 rounded-lg text-sm font-bold transition bg-white text-emerald-900 shadow-sm">دخول كمشارك</button>
+        <button type="button" data-login-role="admin" class="login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500">دخول كمشرف</button>
+      </div>
+
+      <!-- عند اختيار مشارك: تظهر أسماء المجموعة -->
+      <div id="loginMemberWrap" class="space-y-4">
         <div>
-          <span class="eyebrow">دفتر المتابعة اليومية</span>
-          <h1>مشكاة الورد</h1>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر اسمك من المجموعة</label>
+          <select id="loginMemberSelect" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700"></select>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <div id="session-chip" class="session-chip hidden"></div>
-        <button id="btn-logout" class="btn btn-outline hidden" type="button">تبديل الحساب</button>
+      <button id="btnEnterLogin" type="button" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow transition">دخول</button>
+    </div>
+  </section>
+
+  <!-- ===================== APP SHELL ===================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg font-extrabold text-emerald-950 leading-none">الورد اليومي</h1>
+              <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"></span>
+              <span id="groupBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200"></span>
+            </div>
+            <p id="headerSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+
+        <button id="btnLogout" type="button" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition">تغيير الدخول</button>
       </div>
     </header>
 
-    <main id="app-content">
-      <!-- شاشة الدخول -->
-      <section id="login-view" class="login-wrap">
-        <div class="card login-card">
-          <div class="card-ornament"></div>
-          <div class="login-head">
-            <span class="tag-gold">بوابة الدخول</span>
-            <h2>أهلاً بك في وردك اليومي</h2>
-            <p>اختر المجموعة، ثم حدد صفتك للدخول إلى لوحة الورد أو المتابعة.</p>
+    <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+      <!-- ============ MEMBER VIEW ============ -->
+      <div id="memberView" class="hidden space-y-5">
+        <!-- شريط علوي: تحديد كمكتمل + الفائت -->
+        <div class="welcome-banner rounded-3xl px-5 py-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p id="memberDayTag" class="text-[11px] font-bold text-amber-200">اليوم 1</p>
+            <h2 id="memberGreeting" class="text-lg sm:text-xl font-extrabold leading-snug mt-0.5">مرحباً</h2>
           </div>
-
-          <div class="form-group">
-            <label for="group-select">المجموعة</label>
-            <div class="select-wrap">
-              <select id="group-select"></select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>صفة الدخول</label>
-            <div class="role-grid">
-              <button id="role-member-btn" class="role-card active" type="button">
-                <span class="role-icon">📖</span>
-                <span class="role-title">دخول كمشارك</span>
-                <span class="role-sub">صفحتا اليوم والفائت</span>
-              </button>
-              <button id="role-admin-btn" class="role-card" type="button">
-                <span class="role-icon">🛡️</span>
-                <span class="role-title">دخول كمشرف</span>
-                <span class="role-sub">إدارة المجموعة واليوم</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="member-picker" class="form-group">
-            <label for="member-select">اختر اسمك</label>
-            <div class="select-wrap">
-              <select id="member-select"></select>
-            </div>
-          </div>
-
-          <button id="btn-enter" class="btn btn-primary full-width" type="button">
-            <span>دخول إلى المنصة</span>
-            <span aria-hidden="true">←</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- واجهة المشارك -->
-      <section id="member-view" class="hidden">
-        <div class="card hero-card">
-          <div class="hero-copy">
-            <div class="meta-row">
-              <span id="member-group-badge" class="badge badge-gold"></span>
-              <span id="member-day-badge" class="badge badge-emerald"></span>
-            </div>
-            <h2 id="member-name-title"></h2>
-            <p id="member-range-text"></p>
-          </div>
-
-          <div class="hero-actions">
-            <button id="btn-mark-complete" class="btn btn-complete" type="button">
-              <span class="check-mark">✓</span>
-              <span id="btn-mark-complete-label">تحديد كمكتمل</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnMarkComplete" type="button" class="px-4 py-2 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5">
+              <span>✓</span>
+              <span id="btnMarkCompleteLabel">تحديد كمكتمل</span>
             </button>
-            <button id="btn-toggle-missed" class="btn btn-missed" type="button">
+            <button id="btnToggleMissed" type="button" class="px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-200/40 text-amber-100 text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
               <span>الفائت</span>
-              <span id="missed-count-pill" class="count-pill">0</span>
+              <span id="missedBadgeCount" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs">0</span>
             </button>
           </div>
         </div>
 
-        <div class="stats-strip">
-          <div class="stat-tile">
-            <span class="stat-label">حالة اليوم</span>
-            <strong id="stat-today-status" class="stat-val">—</strong>
+        <!-- بطاقات الإحصاء -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col items-center justify-center text-center space-y-2.5">
+            <h3 class="text-xs font-extrabold text-emerald-950">الالتزام بالورد</h3>
+            <div class="relative w-28 h-28">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#e5e7eb" stroke-width="11" />
+                <circle id="memberDonut" class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="#0f5132" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="memberPctText" class="text-xl font-extrabold text-emerald-900">0%</span>
+              </div>
+            </div>
+            <p id="memberDoneSummary" class="text-xs font-bold text-slate-600">0 من 0 أيام</p>
           </div>
-          <div class="stat-tile">
-            <span class="stat-label">إجمالي الأيام المكتملة</span>
-            <strong id="stat-completed-total" class="stat-val">0</strong>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-label">الأيام الفائتة</span>
-            <strong id="stat-missed-total" class="stat-val">0</strong>
-          </div>
-        </div>
 
-        <div id="today-panel">
-          <div class="pages-showcase">
-            <article class="card folio-card">
-              <div class="folio-header">
-                <span class="folio-num">٠١</span>
-                <span class="folio-label">الوجه الأول</span>
-              </div>
-              <div class="folio-body">
-                <h3 id="page-1-number">صفحة 1</h3>
-                <p>الورد الأول المخصص لليوم. يُحتسب تلقائياً ضمن ورد الصفحتين.</p>
-              </div>
-              <div class="folio-footer">مشكاة الورد</div>
-            </article>
-
-            <article class="card folio-card">
-              <div class="folio-header">
-                <span class="folio-num">٠٢</span>
-                <span class="folio-label">الوجه الثاني</span>
-              </div>
-              <div class="folio-body">
-                <h3 id="page-2-number">صفحة 2</h3>
-                <p>الورد الثاني المخصص لليوم. بعد إتمام القراءة اضغط «تحديد كمكتمل».</p>
-              </div>
-              <div class="folio-footer">مشكاة الورد</div>
-            </article>
-          </div>
-        </div>
-
-        <div id="missed-panel" class="card hidden">
-          <div class="panel-header">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
             <div>
-              <span class="tag-gold">سجل المتابعة</span>
-              <h3>الأيام الفائتة</h3>
+              <h3 class="text-xs font-extrabold text-emerald-950">حالة ورد اليوم</h3>
+              <p id="memberTodayStatus" class="text-2xl font-extrabold text-amber-600 mt-2">بانتظار الإتمام</p>
             </div>
-            <button id="btn-back-today" class="btn btn-outline" type="button">العودة إلى ورد اليوم</button>
+            <p id="memberTodayRange" class="text-xs text-slate-500 mt-3 bg-slate-50 rounded-2xl p-3">صفحة 1 و صفحة 2</p>
           </div>
-          <div id="missed-list" class="missed-stack"></div>
-        </div>
-      </section>
 
-      <!-- واجهة المشرف -->
-      <section id="admin-view" class="hidden">
-        <div class="card admin-hero">
-          <div class="admin-top">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
             <div>
-              <span id="admin-group-badge" class="badge badge-gold"></span>
-              <h2>لوحة إشراف المجموعة</h2>
-              <p id="admin-summary-text"></p>
+              <h3 class="text-xs font-extrabold text-emerald-950">الأيام الفائتة</h3>
+              <p id="memberMissedStat" class="text-2xl font-extrabold text-rose-600 mt-2">0 يوم</p>
             </div>
-
-            <div class="day-stepper">
-              <label for="admin-day-input">اليوم الحالي</label>
-              <div class="stepper-controls">
-                <button id="btn-day-minus" class="icon-btn" type="button" aria-label="إنقاص يوم">−</button>
-                <input id="admin-day-input" type="number" min="1" max="365" />
-                <button id="btn-day-plus" class="icon-btn" type="button" aria-label="زيادة يوم">+</button>
-                <button id="btn-save-day" class="btn btn-primary" type="button">حفظ</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="admin-tools-grid">
-            <div class="inline-form">
-              <input id="new-member-input" type="text" placeholder="اسم مشارك جديد..." />
-              <button id="btn-add-member" class="btn btn-gold" type="button">إضافة عضو</button>
-            </div>
-            <div class="inline-form">
-              <input id="new-group-input" type="text" placeholder="اسم مجموعة جديدة..." />
-              <button id="btn-add-group" class="btn btn-outline" type="button">إضافة مجموعة</button>
-            </div>
+            <p class="text-xs text-slate-500 mt-3 bg-slate-50 rounded-2xl p-3">اضغط «الفائت» لاستعراضها وإتمامها.</p>
           </div>
         </div>
 
-        <div class="stats-strip admin-stats">
-          <div class="stat-tile">
-            <span class="stat-label">عدد المشاركين</span>
-            <strong id="admin-stat-members" class="stat-val">0</strong>
+        <!-- ورد اليوم: صفحتان -->
+        <div id="memberTodayPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm border-t-4 border-t-emerald-800 text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 text-xs font-extrabold">الصفحة الأولى</span>
+            <h3 id="page1Title" class="text-4xl font-extrabold text-emerald-950 pt-3">صفحة 1</h3>
+            <p class="text-xs text-slate-500">الورد الأول المخصص لليوم</p>
+          </article>
+
+          <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm border-t-4 border-t-amber-500 text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold">الصفحة الثانية</span>
+            <h3 id="page2Title" class="text-4xl font-extrabold text-emerald-950 pt-3">صفحة 2</h3>
+            <p class="text-xs text-slate-500">الورد الثاني المخصص لليوم</p>
+          </article>
+        </div>
+
+        <!-- لوحة الفائت -->
+        <div id="memberMissedPanel" class="hidden bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-emerald-950">الأيام الفائتة</h3>
+            <button id="btnBackToToday" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">العودة لورد اليوم</button>
           </div>
-          <div class="stat-tile">
-            <span class="stat-label">مكتمل اليوم</span>
-            <strong id="admin-stat-done" class="stat-val">0</strong>
+          <div id="missedListWrap" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- ============ ADMIN VIEW ============ -->
+      <div id="adminView" class="hidden space-y-5">
+        <div class="welcome-banner rounded-3xl px-5 py-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold text-amber-200">لوحة المشرف</p>
+            <h2 id="adminGroupTitle" class="text-xl font-extrabold mt-0.5">المجموعة</h2>
           </div>
-          <div class="stat-tile">
-            <span class="stat-label">لديهم فائت</span>
-            <strong id="admin-stat-missed" class="stat-val">0</strong>
+          <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-2 rounded-2xl border border-white/20">
+            <span class="text-xs font-bold text-amber-100">اليوم الحالي:</span>
+            <button id="btnDayMinus" type="button" class="w-7 h-7 rounded-lg bg-white text-emerald-950 font-extrabold text-sm">−</button>
+            <input id="adminDayInput" type="number" min="1" max="365" class="w-16 text-center py-1 rounded-lg bg-white text-emerald-950 font-extrabold text-sm" />
+            <button id="btnDayPlus" type="button" class="w-7 h-7 rounded-lg bg-white text-emerald-950 font-extrabold text-sm">+</button>
+            <button id="btnSaveDay" type="button" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs">حفظ</button>
           </div>
         </div>
 
-        <div class="card table-card">
-          <div class="panel-header">
-            <div>
-              <span class="tag-gold">المتابعة المباشرة</span>
-              <h3>حالة أعضاء المجموعة</h3>
-            </div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-3">
+          <form id="addMemberForm" class="flex gap-2">
+            <input id="newMemberName" type="text" required placeholder="إضافة اسم مشارك للمجموعة..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">إضافة عضو</button>
+          </form>
+          <form id="addGroupForm" class="flex gap-2">
+            <input id="newGroupName" type="text" required placeholder="إضافة مجموعة جديدة..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">إضافة مجموعة</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-emerald-950">متابعة المشاركين</h3>
+            <span id="adminSummaryBadge" class="text-xs font-bold text-slate-500"></span>
           </div>
-          <div class="table-wrap">
-            <table>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm border-collapse">
               <thead>
-                <tr>
-                  <th>المشارك</th>
-                  <th>ورد اليوم</th>
-                  <th>الحالة</th>
-                  <th>الأيام الفائتة</th>
-                  <th>إجراء</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                  <th class="py-3 px-4">الاسم</th>
+                  <th class="py-3 px-4">ورد اليوم</th>
+                  <th class="py-3 px-4">الحالة</th>
+                  <th class="py-3 px-4">الأيام الفائتة</th>
+                  <th class="py-3 px-4 text-center">إجراء</th>
                 </tr>
               </thead>
-              <tbody id="admin-members-tbody"></tbody>
+              <tbody id="adminMembersBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-      </section>
+      </div>
+
     </main>
   </div>
 
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 space-y-2"></div>
 
-  <script src="app.js"></script>
+  <script>
+    const STORAGE_KEY = 'werd_nahda_v1';
+    const SESSION_KEY = 'werd_nahda_session_v1';
+
+    const DEFAULT_STATE = {
+      groups: {
+        'مجموعة الفجر': {
+          currentDay: 3,
+          members: ['أحمد', 'بلال', 'طارق', 'عمر', 'كريم', 'هشام']
+        },
+        'مجموعة النور': {
+          currentDay: 2,
+          members: ['سالم', 'فادي', 'مراد', 'يوسف']
+        }
+      },
+      completed: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.groups) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let session = (() => {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    })();
+
+    let loginRole = 'member';
+    let showingMissed = false;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'bg-emerald-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold toast-enter';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function pagesForDay(day) {
+      const start = (day - 1) * 2 + 1;
+      return [start, start + 1];
+    }
+
+    function compKey(group, member, day) {
+      return `${group}__${member}__${day}`;
+    }
+
+    function isDone(group, member, day) {
+      return Boolean(state.completed[compKey(group, member, day)]);
+    }
+
+    function setDone(group, member, day, val) {
+      const k = compKey(group, member, day);
+      if (val) state.completed[k] = true;
+      else delete state.completed[k];
+      saveState();
+    }
+
+    function getMissedDays(group, member) {
+      const day = state.groups[group].currentDay;
+      const list = [];
+      for (let d = 1; d < day; d++) {
+        if (!isDone(group, member, d)) list.push(d);
+      }
+      return list;
+    }
+
+    function populateLoginSelectors(selectedGroup = '') {
+      const names = Object.keys(state.groups);
+      const gSel = document.getElementById('loginGroupSelect');
+      gSel.innerHTML = names.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      if (selectedGroup && state.groups[selectedGroup]) gSel.value = selectedGroup;
+      populateLoginMembers();
+    }
+
+    function populateLoginMembers() {
+      const g = document.getElementById('loginGroupSelect').value;
+      const members = state.groups[g]?.members || [];
+      const mSel = document.getElementById('loginMemberSelect');
+      mSel.innerHTML = members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    }
+
+    function renderApp() {
+      const loginView = document.getElementById('loginView');
+      const appShell = document.getElementById('appShell');
+
+      if (!session || !state.groups[session.group]) {
+        loginView.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        populateLoginSelectors();
+        return;
+      }
+
+      loginView.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      const isAdmin = session.role === 'admin';
+      document.getElementById('roleBadge').textContent = isAdmin ? 'مشرف' : 'مشارك';
+      document.getElementById('groupBadge').textContent = session.group;
+      document.getElementById('headerSubtitle').textContent = isAdmin ? 'إدارة المجموعة والورد' : `المشارك: ${session.member}`;
+
+      document.getElementById('memberView').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) renderAdminView();
+      else renderMemberView();
+    }
+
+    function renderMemberView() {
+      const { group, member } = session;
+      const day = state.groups[group].currentDay;
+      const [p1, p2] = pagesForDay(day);
+      const doneToday = isDone(group, member, day);
+      const missed = getMissedDays(group, member);
+
+      let completedCount = 0;
+      for (let d = 1; d <= day; d++) if (isDone(group, member, d)) completedCount++;
+      const pct = Math.round((completedCount / Math.max(1, day)) * 100);
+      const circ = 2 * Math.PI * 50;
+
+      document.getElementById('memberDayTag').textContent = `اليوم ${day}`;
+      document.getElementById('memberGreeting').textContent = `مرحباً، ${member}`;
+      document.getElementById('btnMarkCompleteLabel').textContent = doneToday ? 'مكتمل لليوم' : 'تحديد كمكتمل';
+      document.getElementById('missedBadgeCount').textContent = missed.length;
+
+      document.getElementById('memberDonut').style.strokeDashoffset = circ - (pct / 100) * circ;
+      document.getElementById('memberPctText').textContent = `${pct}%`;
+      document.getElementById('memberDoneSummary').textContent = `${completedCount} من ${day} أيام`;
+
+      document.getElementById('memberTodayStatus').textContent = doneToday ? 'مكتمل ✓' : 'بانتظار الإتمام';
+      document.getElementById('memberTodayStatus').className = `text-2xl font-extrabold mt-2 ${doneToday ? 'text-emerald-700' : 'text-amber-600'}`;
+      document.getElementById('memberTodayRange').textContent = `صفحة ${p1} و صفحة ${p2}`;
+      document.getElementById('memberMissedStat').textContent = `${missed.length} يوم`;
+
+      document.getElementById('page1Title').textContent = `صفحة ${p1}`;
+      document.getElementById('page2Title').textContent = `صفحة ${p2}`;
+
+      document.getElementById('memberTodayPanel').classList.toggle('hidden', showingMissed);
+      document.getElementById('memberMissedPanel').classList.toggle('hidden', !showingMissed);
+
+      if (showingMissed) {
+        const wrap = document.getElementById('missedListWrap');
+        if (missed.length === 0) {
+          wrap.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 text-emerald-900 text-xs font-bold">لا توجد أيام فائتة، ممتاز!</div>`;
+        } else {
+          wrap.innerHTML = missed.map(d => {
+            const [mp1, mp2] = pagesForDay(d);
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-sm font-bold text-slate-800">اليوم ${d} <span class="text-xs font-normal text-slate-500">— صفحات ${mp1} و ${mp2}</span></div>
+                <button type="button" data-complete-missed="${d}" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">✓ تحديد كمكتمل</button>
+              </div>
+            `;
+          }).join('');
+          wrap.querySelectorAll('[data-complete-missed]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const d = Number(btn.getAttribute('data-complete-missed'));
+              setDone(group, member, d, true);
+              renderMemberView();
+              toast(`تم إتمام اليوم ${d}`);
+            });
+          });
+        }
+      }
+    }
+
+    function renderAdminView() {
+      const group = session.group;
+      const gData = state.groups[group];
+      const day = gData.currentDay;
+      const [p1, p2] = pagesForDay(day);
+
+      document.getElementById('adminGroupTitle').textContent = group;
+      document.getElementById('adminDayInput').value = day;
+
+      let doneCount = 0;
+      const tbody = document.getElementById('adminMembersBody');
+      tbody.innerHTML = gData.members.map(m => {
+        const done = isDone(group, m, day);
+        if (done) doneCount++;
+        const missed = getMissedDays(group, m);
+        return `
+          <tr class="hover:bg-emerald-50/40">
+            <td class="py-3 px-4 font-bold">${esc(m)}</td>
+            <td class="py-3 px-4 text-xs font-bold text-emerald-900">${p1} – ${p2}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-50 text-rose-700'}">${done ? 'مكتمل' : 'لم يكتمل'}</span>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${missed.length ? missed.map(d => `يوم ${d}`).join('، ') : '—'}</td>
+            <td class="py-3 px-4 text-center">
+              <button type="button" data-toggle-m="${esc(m)}" class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">${done ? 'إلغاء' : 'تأكيد'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('adminSummaryBadge').textContent = `مكتمل اليوم: ${doneCount} / ${gData.members.length}`;
+
+      tbody.querySelectorAll('[data-toggle-m]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-toggle-m');
+          setDone(group, m, day, !isDone(group, m, day));
+          renderAdminView();
+        });
+      });
+    }
+
+    // Events
+    document.getElementById('loginGroupSelect').addEventListener('change', populateLoginMembers);
+    document.querySelectorAll('.login-role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loginRole = btn.getAttribute('data-login-role');
+        document.querySelectorAll('.login-role-btn').forEach(b => {
+          b.className = b === btn
+            ? 'login-role-btn py-2 rounded-lg text-sm font-bold transition bg-white text-emerald-900 shadow-sm'
+            : 'login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500';
+        });
+        document.getElementById('loginMemberWrap').classList.toggle('hidden', loginRole !== 'member');
+      });
+    });
+
+    document.getElementById('btnEnterLogin').addEventListener('click', () => {
+      const group = document.getElementById('loginGroupSelect').value;
+      const member = loginRole === 'member' ? document.getElementById('loginMemberSelect').value : '';
+      session = { role: loginRole, group, member };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      showingMissed = false;
+      renderApp();
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      session = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      renderApp();
+    });
+
+    document.getElementById('btnMarkComplete').addEventListener('click', () => {
+      const day = state.groups[session.group].currentDay;
+      const next = !isDone(session.group, session.member, day);
+      setDone(session.group, session.member, day, next);
+      renderMemberView();
+      toast(next ? 'تم تسجيل إتمام ورد اليوم' : 'تم إلغاء الإتمام');
+    });
+
+    document.getElementById('btnToggleMissed').addEventListener('click', () => {
+      showingMissed = !showingMissed;
+      renderMemberView();
+    });
+
+    document.getElementById('btnBackToToday').addEventListener('click', () => {
+      showingMissed = false;
+      renderMemberView();
+    });
+
+    document.getElementById('btnDayMinus').addEventListener('click', () => {
+      const inp = document.getElementById('adminDayInput');
+      inp.value = Math.max(1, (Number(inp.value) || 1) - 1);
+    });
+    document.getElementById('btnDayPlus').addEventListener('click', () => {
+      const inp = document.getElementById('adminDayInput');
+      inp.value = (Number(inp.value) || 1) + 1;
+    });
+    document.getElementById('btnSaveDay').addEventListener('click', () => {
+      const val = Math.max(1, Number(document.getElementById('adminDayInput').value) || 1);
+      state.groups[session.group].currentDay = val;
+      saveState();
+      renderAdminView();
+      toast(`تم تحديث اليوم إلى ${val}`);
+    });
+
+    document.getElementById('addMemberForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('newMemberName');
+      const name = inp.value.trim();
+      if (!name) return;
+      const members = state.groups[session.group].members;
+      if (!members.includes(name)) {
+        members.push(name);
+        saveState();
+        toast(`تمت إضافة ${name}`);
+      }
+      inp.value = '';
+      renderAdminView();
+    });
+
+    document.getElementById('addGroupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('newGroupName');
+      const name = inp.value.trim();
+      if (!name || state.groups[name]) return;
+      state.groups[name] = { currentDay: 1, members: [] };
+      session.group = name;
+      saveState();
+      inp.value = '';
+      renderApp();
+      toast(`تم إنشاء ${name}`);
+    });
+
+    renderApp();
+  </script>
 </body>
 </html>
