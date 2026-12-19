@@ -77,7 +77,7 @@
         <button type="button" data-login-role="admin" class="login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500">دخول كمشرف</button>
       </div>
 
-      <!-- عند اختيار مشارك: تظهر أسماء المجموعة -->
+      <!-- عند اختيار مشارك: تظهر أسماء المجموعة مع صفحات الورد قدام كل اسم -->
       <div id="loginMemberWrap" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر اسمك من المجموعة</label>
@@ -117,7 +117,6 @@
 
       <!-- ============ MEMBER VIEW ============ -->
       <div id="memberView" class="hidden space-y-5">
-        <!-- شريط علوي: تحديد كمكتمل + الفائت -->
         <div class="welcome-banner rounded-3xl px-5 py-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
             <p id="memberDayTag" class="text-[11px] font-bold text-amber-200">اليوم 1</p>
@@ -135,7 +134,6 @@
           </div>
         </div>
 
-        <!-- بطاقات الإحصاء -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col items-center justify-center text-center space-y-2.5">
             <h3 class="text-xs font-extrabold text-emerald-950">الالتزام بالورد</h3>
@@ -168,7 +166,6 @@
           </div>
         </div>
 
-        <!-- ورد اليوم: صفحتان -->
         <div id="memberTodayPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm border-t-4 border-t-emerald-800 text-center space-y-2">
             <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 text-xs font-extrabold">الصفحة الأولى</span>
@@ -183,7 +180,6 @@
           </article>
         </div>
 
-        <!-- لوحة الفائت -->
         <div id="memberMissedPanel" class="hidden bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-emerald-950">الأيام الفائتة</h3>
@@ -230,7 +226,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
                   <th class="py-3 px-4">الاسم</th>
-                  <th class="py-3 px-4">ورد اليوم</th>
+                  <th class="py-3 px-4">صفحات الورد</th>
                   <th class="py-3 px-4">الحالة</th>
                   <th class="py-3 px-4">الأيام الفائتة</th>
                   <th class="py-3 px-4 text-center">إجراء</th>
@@ -248,8 +244,8 @@
   <div id="toastContainer" class="fixed bottom-4 left-4 z-50 space-y-2"></div>
 
   <script>
-    const STORAGE_KEY = 'werd_nahda_v1';
-    const SESSION_KEY = 'werd_nahda_session_v1';
+    const STORAGE_KEY = 'werd_nahda_v2';
+    const SESSION_KEY = 'werd_nahda_session_v2';
 
     const DEFAULT_STATE = {
       groups: {
@@ -334,6 +330,12 @@
       return list;
     }
 
+    // يحسب ورد المشارك: إذا كان اليوم الحالي مكتملاً ينتقل لليوم التالي تلقائياً، وإلا يبقى على اليوم الحالي
+    function getMemberActiveDay(group, member) {
+      const currentDay = state.groups[group].currentDay;
+      return isDone(group, member, currentDay) ? currentDay + 1 : currentDay;
+    }
+
     function populateLoginSelectors(selectedGroup = '') {
       const names = Object.keys(state.groups);
       const gSel = document.getElementById('loginGroupSelect');
@@ -344,9 +346,16 @@
 
     function populateLoginMembers() {
       const g = document.getElementById('loginGroupSelect').value;
-      const members = state.groups[g]?.members || [];
+      const gData = state.groups[g];
+      const members = gData?.members || [];
       const mSel = document.getElementById('loginMemberSelect');
-      mSel.innerHTML = members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+
+      mSel.innerHTML = members.map(m => {
+        const activeDay = getMemberActiveDay(g, m);
+        const [p1, p2] = pagesForDay(activeDay);
+        const doneTag = isDone(g, m, gData.currentDay) ? ' ✓' : '';
+        return `<option value="${esc(m)}">${esc(m)} — ص ${p1}–${p2}${doneTag}</option>`;
+      }).join('');
     }
 
     function renderApp() {
@@ -377,24 +386,25 @@
 
     function renderMemberView() {
       const { group, member } = session;
-      const day = state.groups[group].currentDay;
-      const [p1, p2] = pagesForDay(day);
-      const doneToday = isDone(group, member, day);
+      const baseDay = state.groups[group].currentDay;
+      const doneToday = isDone(group, member, baseDay);
+      const activeDay = getMemberActiveDay(group, member);
+      const [p1, p2] = pagesForDay(activeDay);
       const missed = getMissedDays(group, member);
 
       let completedCount = 0;
-      for (let d = 1; d <= day; d++) if (isDone(group, member, d)) completedCount++;
-      const pct = Math.round((completedCount / Math.max(1, day)) * 100);
+      for (let d = 1; d <= baseDay; d++) if (isDone(group, member, d)) completedCount++;
+      const pct = Math.round((completedCount / Math.max(1, baseDay)) * 100);
       const circ = 2 * Math.PI * 50;
 
-      document.getElementById('memberDayTag').textContent = `اليوم ${day}`;
+      document.getElementById('memberDayTag').textContent = `اليوم ${activeDay}`;
       document.getElementById('memberGreeting').textContent = `مرحباً، ${member}`;
       document.getElementById('btnMarkCompleteLabel').textContent = doneToday ? 'مكتمل لليوم' : 'تحديد كمكتمل';
       document.getElementById('missedBadgeCount').textContent = missed.length;
 
       document.getElementById('memberDonut').style.strokeDashoffset = circ - (pct / 100) * circ;
       document.getElementById('memberPctText').textContent = `${pct}%`;
-      document.getElementById('memberDoneSummary').textContent = `${completedCount} من ${day} أيام`;
+      document.getElementById('memberDoneSummary').textContent = `${completedCount} من ${baseDay} أيام`;
 
       document.getElementById('memberTodayStatus').textContent = doneToday ? 'مكتمل ✓' : 'بانتظار الإتمام';
       document.getElementById('memberTodayStatus').className = `text-2xl font-extrabold mt-2 ${doneToday ? 'text-emerald-700' : 'text-amber-600'}`;
@@ -436,22 +446,23 @@
     function renderAdminView() {
       const group = session.group;
       const gData = state.groups[group];
-      const day = gData.currentDay;
-      const [p1, p2] = pagesForDay(day);
+      const baseDay = gData.currentDay;
 
       document.getElementById('adminGroupTitle').textContent = group;
-      document.getElementById('adminDayInput').value = day;
+      document.getElementById('adminDayInput').value = baseDay;
 
       let doneCount = 0;
       const tbody = document.getElementById('adminMembersBody');
       tbody.innerHTML = gData.members.map(m => {
-        const done = isDone(group, m, day);
+        const done = isDone(group, m, baseDay);
         if (done) doneCount++;
+        const activeDay = getMemberActiveDay(group, m);
+        const [p1, p2] = pagesForDay(activeDay);
         const missed = getMissedDays(group, m);
         return `
           <tr class="hover:bg-emerald-50/40">
             <td class="py-3 px-4 font-bold">${esc(m)}</td>
-            <td class="py-3 px-4 text-xs font-bold text-emerald-900">${p1} – ${p2}</td>
+            <td class="py-3 px-4 text-xs font-extrabold text-emerald-900">صفحة ${p1} – ${p2}</td>
             <td class="py-3 px-4">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-50 text-rose-700'}">${done ? 'مكتمل' : 'لم يكتمل'}</span>
             </td>
@@ -468,7 +479,7 @@
       tbody.querySelectorAll('[data-toggle-m]').forEach(btn => {
         btn.addEventListener('click', () => {
           const m = btn.getAttribute('data-toggle-m');
-          setDone(group, m, day, !isDone(group, m, day));
+          setDone(group, m, baseDay, !isDone(group, m, baseDay));
           renderAdminView();
         });
       });
@@ -485,6 +496,7 @@
             : 'login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500';
         });
         document.getElementById('loginMemberWrap').classList.toggle('hidden', loginRole !== 'member');
+        if (loginRole === 'member') populateLoginMembers();
       });
     });
 
