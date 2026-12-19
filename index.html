@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الورد اليومي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div>
+          <h1>منصة الورد اليومي</h1>
+          <p id="topbar-subtitle">متابعة بسيطة لورد الصفحتين</p>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost hidden" type="button">تغيير الدخول</button>
+    </header>
+
+    <main id="app-content">
+      <!-- شاشة الدخول -->
+      <section id="login-view" class="card login-card">
+        <div class="card-header">
+          <h2>تسجيل الدخول</h2>
+          <p>اختر المجموعة ثم حدد نوع الدخول</p>
+        </div>
+
+        <div class="form-group">
+          <label for="group-select">1. اسم المجموعة</label>
+          <select id="group-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label>2. نوع الدخول</label>
+          <div class="role-grid">
+            <button id="role-member-btn" class="role-btn active" type="button">
+              <span class="role-title">دخول كمشارك</span>
+              <span class="role-desc">عرض الورد وتأكيد الإتمام</span>
+            </button>
+            <button id="role-admin-btn" class="role-btn" type="button">
+              <span class="role-title">دخول كمشرف</span>
+              <span class="role-desc">متابعة الأعضاء وإدارة الورد</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="member-picker" class="form-group">
+          <label for="member-select">اختر اسمك من المجموعة</label>
+          <select id="member-select"></select>
+        </div>
+
+        <button id="btn-enter" class="btn btn-primary full-width" type="button">دخول</button>
+      </section>
+
+      <!-- واجهة المشارك -->
+      <section id="member-view" class="hidden">
+        <div class="card member-toolbar">
+          <div class="member-meta">
+            <span class="badge" id="member-group-badge"></span>
+            <h2 id="member-name-title"></h2>
+            <p id="member-day-info"></p>
+          </div>
+
+          <div class="toolbar-actions">
+            <button id="btn-mark-complete" class="btn btn-complete" type="button">
+              ✓ تحديد كمكتمل
+            </button>
+            <button id="btn-toggle-missed" class="btn btn-missed" type="button">
+              ! الفائت <span id="missed-count-pill" class="pill">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="today-panel">
+          <div class="pages-grid">
+            <article class="card page-card">
+              <div class="page-tag">الصفحة الأولى</div>
+              <h3 id="page-1-number">صفحة 1</h3>
+              <p class="page-hint">اقرأ الورد المخصص لليوم ثم اضغط «تحديد كمكتمل» في الأعلى.</p>
+            </article>
+            <article class="card page-card">
+              <div class="page-tag">الصفحة الثانية</div>
+              <h3 id="page-2-number">صفحة 2</h3>
+              <p class="page-hint">يتم احتساب اليوم تلقائياً بمعدل صفحتين لكل يوم.</p>
+            </article>
+          </div>
+        </div>
+
+        <div id="missed-panel" class="card hidden">
+          <div class="panel-head">
+            <h3>الأيام الفائتة</h3>
+            <button id="btn-back-today" class="btn btn-ghost" type="button">العودة لورد اليوم</button>
+          </div>
+          <div id="missed-list" class="missed-list"></div>
+        </div>
+      </section>
+
+      <!-- واجهة المشرف -->
+      <section id="admin-view" class="hidden">
+        <div class="card admin-controls">
+          <div class="panel-head">
+            <div>
+              <span class="badge" id="admin-group-badge"></span>
+              <h2>لوحة المشرف</h2>
+            </div>
+            <div class="admin-day-box">
+              <label for="admin-day-input">اليوم الحالي للمجموعة</label>
+              <div class="inline-row">
+                <input id="admin-day-input" type="number" min="1" max="365" />
+                <button id="btn-save-day" class="btn btn-primary" type="button">حفظ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-row add-member-row">
+            <input id="new-member-input" type="text" placeholder="إضافة اسم مشارك جديد..." />
+            <button id="btn-add-member" class="btn btn-secondary" type="button">إضافة عضو</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>متابعة المشاركين</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>ورد اليوم</th>
+                  <th>الحالة</th>
+                  <th>الأيام الفائتة</th>
+                  <th>إجراء سريع</th>
+                </tr>
+              </thead>
+              <tbody id="admin-members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
